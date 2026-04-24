@@ -1430,15 +1430,21 @@
                 <div class="booking-form-group">
                     <label>车牌号码<span class="required">*</span></label>
                     <input type="text" id="bookingPlate" placeholder="请输入车牌号（如：京A·12345）" required>
-                    <div class="error-message">请输入有效的车牌号</div>
-                    <div class="form-hint">支持字母、数字及特殊字符（如：·-）</div>
+                    <div class="error-message">请输入有效的车牌号（支持汉字、字母、数字及特殊字符</div>
+                    <div class="form-hint">标准车牌格式：京A·12345 或 粤B12345</div>
+                </div>
+                
+                <div class="booking-form-group">
+                    <label>预计到达日期<span class="required">*</span></label>
+                    <input type="date" id="bookingDate" required>
+                    <div class="error-message">请选择有效的日期</div>
                 </div>
                 
                 <div class="booking-form-group">
                     <label>预计到达时间<span class="required">*</span></label>
-                    <input type="datetime-local" id="bookingETA" required>
-                    <div class="error-message">请选择有效的到达时间</div>
-                    <div class="form-hint">默认当前时间往后30分钟，不可选择过去时间</div>
+                    <input type="time" id="bookingTime" required>
+                    <div class="error-message">请选择有效的时间</div>
+                    <div class="form-hint">选择预计到达的具体时间</div>
                 </div>
                 
                 <div class="booking-form-group">
@@ -1446,10 +1452,8 @@
                     <select class="booking-form-select" id="bookingDuration" required>
                         <option value="60">1小时</option>
                         <option value="120" selected>2小时</option>
-                        <option value="180">3小时</option>
                         <option value="240">4小时</option>
                         <option value="480">半天（8小时）</option>
-                        <option value="1440">一天（24小时）</option>
                     </select>
                     <div class="form-hint">请选择预计的停车时长</div>
                 </div>
@@ -2657,13 +2661,20 @@
                 // 设置默认到达时间（当前时间往后30分钟）
                 const now = new Date();
                 now.setMinutes(now.getMinutes() + 30);
-                const etaValue = now.toISOString().slice(0, 16);
-                document.getElementById('bookingETA').value = etaValue;
-                document.getElementById('bookingETA').min = new Date().toISOString().slice(0, 16);
+                
+                // 设置日期
+                const dateValue = now.toISOString().slice(0, 10);
+                document.getElementById('bookingDate').value = dateValue;
+                document.getElementById('bookingDate').min = new Date().toISOString().slice(0, 10);
+                
+                // 设置时间
+                const timeValue = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                document.getElementById('bookingTime').value = timeValue;
                 
                 // 清除错误状态
                 document.getElementById('bookingPlate').classList.remove('error');
-                document.getElementById('bookingETA').classList.remove('error');
+                document.getElementById('bookingDate').classList.remove('error');
+                document.getElementById('bookingTime').classList.remove('error');
                 
                 document.getElementById('bookingFormModal').classList.add('active');
             }
@@ -2683,8 +2694,8 @@
                 if (!plate || plate.trim() === '') {
                     return false;
                 }
-                // 支持字母、数字及特殊字符（如：·-）
-                const plateRegex = /^[\u4e00-\u9fa5]?[A-Z0-9·\-]+$/;
+                // 支持汉字开头（省份简称）、字母、数字及特殊字符（如：·-）
+                const plateRegex = /^[\u4e00-\u9fa5]?[A-Z0-9·\-]{1,10}$/;
                 return plateRegex.test(plate.trim());
             }
 
@@ -2695,7 +2706,8 @@
                 if (!this.currentBookingSlot) return;
                 
                 const plate = document.getElementById('bookingPlate').value.trim();
-                const etaStr = document.getElementById('bookingETA').value;
+                const dateStr = document.getElementById('bookingDate').value;
+                const timeStr = document.getElementById('bookingTime').value;
                 const durationMinutes = parseInt(document.getElementById('bookingDuration').value) || 120;
                 
                 // 验证车牌
@@ -2707,23 +2719,35 @@
                     document.getElementById('bookingPlate').classList.remove('error');
                 }
                 
-                // 验证预计到达时间
-                const now = this.getServerTime();
-                let eta = null;
-                if (etaStr) {
-                    eta = new Date(etaStr).getTime();
-                    if (eta <= now) {
-                        document.getElementById('bookingETA').classList.add('error');
-                        hasError = true;
-                    } else {
-                        document.getElementById('bookingETA').classList.remove('error');
-                    }
-                } else {
-                    document.getElementById('bookingETA').classList.add('error');
+                // 验证日期
+                if (!dateStr) {
+                    document.getElementById('bookingDate').classList.add('error');
                     hasError = true;
+                } else {
+                    document.getElementById('bookingDate').classList.remove('error');
+                }
+                
+                // 验证时间
+                if (!timeStr) {
+                    document.getElementById('bookingTime').classList.add('error');
+                    hasError = true;
+                } else {
+                    document.getElementById('bookingTime').classList.remove('error');
                 }
                 
                 if (hasError) {
+                    return;
+                }
+                
+                // 组合日期和时间
+                const now = this.getServerTime();
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                const [year, month, day] = dateStr.split('-').map(Number);
+                const eta = new Date(year, month - 1, day, hours, minutes).getTime();
+                
+                // 验证时间是否为未来时间
+                if (eta <= now) {
+                    alert('预约时间必须是未来时间！');
                     return;
                 }
                 
@@ -2747,7 +2771,7 @@
                 this.currentBookingSlot.booking = booking;
                 this.bookings.push(booking);
                 
-                console.log(`📅 预约成功: 车位${booking.slotCode}, 车牌${booking.plate}, 预计停留${durationMinutes}分钟`);
+                console.log(`📅 预约成功: 车位${booking.slotCode}, 车牌${booking.plate}, 预计到达${new Date(eta).toLocaleString()}, 预计停留${durationMinutes}分钟`);
                 
                 // 关闭表单并刷新界面
                 this.closeBookingForm();
@@ -2840,7 +2864,7 @@
                 }
                 this.refreshInterval = setInterval(() => {
                     this.updateOccupiedSlotsDisplay();
-                }, 60000); // 每分钟刷新一次
+                }, 1000); // 每秒刷新一次，确保分钟数变化时及时更新
             }
 
             /**
