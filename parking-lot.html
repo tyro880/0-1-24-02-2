@@ -358,6 +358,84 @@
             opacity: 0.9;
         }
 
+        /* 已预约车位悬停提示 */
+        .slot-booked::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
+            margin-bottom: 5px;
+        }
+
+        .slot-booked::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .slot-booked:hover::before,
+        .slot-booked:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 占用车位悬停提示 */
+        .slot-occupied::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
+            margin-bottom: 5px;
+        }
+
+        .slot-occupied::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .slot-occupied:hover::before,
+        .slot-occupied:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
         /* 预留车位 - 保持原有功能 */
         .slot-reserved {
             background: #fff176;
@@ -561,6 +639,27 @@
             color: #6b7280;
             font-size: 11px;
             margin-top: 4px;
+        }
+
+        .booking-form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 35px;
+        }
+
+        .booking-form-select:focus {
+            outline: none;
+            border-color: #f59e0b;
         }
 
         /* 费用明细样式 */
@@ -782,6 +881,11 @@
         .log-item .log-amount {
             color: #f472b6;
             font-weight: bold;
+        }
+
+        .log-item .log-duration {
+            color: #60a5fa;
+            font-weight: 500;
         }
 
         @keyframes fadeIn {
@@ -1337,6 +1441,19 @@
                     <div class="form-hint">默认当前时间往后30分钟，不可选择过去时间</div>
                 </div>
                 
+                <div class="booking-form-group">
+                    <label>预计停留时长<span class="required">*</span></label>
+                    <select class="booking-form-select" id="bookingDuration" required>
+                        <option value="60">1小时</option>
+                        <option value="120" selected>2小时</option>
+                        <option value="180">3小时</option>
+                        <option value="240">4小时</option>
+                        <option value="480">半天（8小时）</option>
+                        <option value="1440">一天（24小时）</option>
+                    </select>
+                    <div class="form-hint">请选择预计的停车时长</div>
+                </div>
+                
                 <div class="reserve-actions">
                     <button type="button" class="btn-cancel" id="btnCancelBooking">取消</button>
                     <button type="submit" class="btn-confirm">确认预约</button>
@@ -1419,13 +1536,14 @@
          * 预约记录类
          */
         class Booking {
-            constructor(slotId, slotCode, plate, bookingTime, eta) {
+            constructor(slotId, slotCode, plate, bookingTime, eta, durationMinutes) {
                 this.id = Date.now() + Math.random().toString(36).substr(2, 9);
                 this.slotId = slotId;
                 this.slotCode = slotCode;
                 this.plate = plate;
                 this.bookingTime = bookingTime;
                 this.eta = eta;
+                this.durationMinutes = durationMinutes;
                 this.status = 'active';
             }
         }
@@ -2229,28 +2347,30 @@
                 
                 const car = this.currentPayingCar;
                 const slot = this.currentPayingSlot;
-                const fee = car.calculateFee();
+                const exitTime = this.getServerTime();
+                const feeDetail = car.calculateFeeWithDetail(exitTime);
                 
                 console.log(`========================================`);
                 console.log(`💰 处理缴费`);
                 console.log(`   车牌: ${car.plate}`);
                 console.log(`   车位: ${slot.getSlotCode()}`);
-                console.log(`   费用: ¥${fee}`);
+                console.log(`   停车时长: ${feeDetail.minutes}分钟`);
+                console.log(`   费用: ¥${feeDetail.total}`);
                 console.log(`   当前收入: ¥${this.income}`);
                 
                 // 更新收入 - 累加！
-                this.income += fee;
+                this.income += feeDetail.total;
                 
                 console.log(`   更新后收入: ¥${this.income}`);
                 console.log(`========================================`);
-                console.log(`[调试] Vehicle ${car.plate} 出场，费用 ¥${fee}，总收入 ¥${this.income}`);
+                console.log(`[调试] Vehicle ${car.plate} 出场，停车${feeDetail.minutes}分钟，费用 ¥${feeDetail.total}，总收入 ¥${this.income}`);
                 
                 // 更新车位状态
                 slot.status = 'empty';
                 slot.car = null;
                 
-                // 添加日志
-                this.addLog('exit', car.plate, slot.getSlotCode(), fee);
+                // 添加日志 - 传递停车时长
+                this.addLog('exit', car.plate, slot.getSlotCode(), feeDetail.total, feeDetail.minutes);
                 
                 // 关闭模态框
                 this.closePaymentModal();
@@ -2283,7 +2403,7 @@
             /**
              * 添加日志
              */
-            addLog(type, plate, slotCode, amount = 0) {
+            addLog(type, plate, slotCode, amount = 0, minutes = 0) {
                 const now = new Date();
                 const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
                 
@@ -2292,7 +2412,8 @@
                     time: time,
                     plate: plate,
                     slotCode: slotCode,
-                    amount: amount
+                    amount: amount,
+                    minutes: minutes
                 };
                 
                 this.logs.unshift(logItem);
@@ -2326,10 +2447,13 @@
                             <span class="log-slot">${log.slotCode}车位</span>
                         `;
                     } else {
+                        const durationStr = log.minutes > 0 ? `停车${log.minutes}分钟` : '';
                         logItem.innerHTML = `
                             <span class="log-time">${log.time}</span>
                             <span class="log-plate">${log.plate}</span>
                             <span class="log-action-exit">出场</span>
+                            <span class="log-slot">${log.slotCode}车位</span>
+                            ${durationStr ? `<span class="log-duration">${durationStr}</span>` : ''}
                             <span class="log-amount">缴费¥${log.amount}</span>
                         `;
                     }
@@ -2361,6 +2485,11 @@
                     if (slot.booking !== null) {
                         // 已预约车位 - 橙色
                         slotElement.classList.add('slot-booked');
+                        
+                        // 设置悬停提示
+                        const etaDate = new Date(slot.booking.eta);
+                        const etaStr = this.formatDateTime(etaDate);
+                        slotElement.setAttribute('data-tooltip', `车牌: ${slot.booking.plate} | 预计到达: ${etaStr} | 预计停留: ${slot.booking.durationMinutes}分钟`);
                         
                         const textSpan = document.createElement('span');
                         textSpan.className = 'slot-text';
@@ -2398,6 +2527,16 @@
                     } else if (slot.status === 'occupied' && slot.car) {
                         slotElement.classList.add('slot-occupied');
                         
+                        // 计算已停时长
+                        const now = this.getServerTime();
+                        const parkedMinutes = slot.car.getParkingMinutes(now);
+                        const durationStr = this.formatDurationMinutes(parkedMinutes);
+                        
+                        // 设置悬停提示
+                        const entryDate = new Date(slot.car.entryTime);
+                        const entryStr = this.formatDateTime(entryDate);
+                        slotElement.setAttribute('data-tooltip', `车牌: ${slot.car.plate} | 入场时间: ${entryStr} | 已停: ${durationStr}`);
+                        
                         // 车牌包装器（半透明白底衬）
                         const plateWrapper = document.createElement('div');
                         plateWrapper.className = 'plate-wrapper';
@@ -2409,9 +2548,10 @@
                         
                         slotElement.appendChild(plateWrapper);
                         
+                        // 显示已停时长而不是入场时间
                         const timeDiv = document.createElement('div');
                         timeDiv.className = 'time';
-                        timeDiv.textContent = this.formatShortTime(slot.car.entryTime);
+                        timeDiv.textContent = durationStr;
                         slotElement.appendChild(timeDiv);
                     } else if (slot.status === 'reserved') {
                         slotElement.classList.add('slot-reserved');
@@ -2556,6 +2696,7 @@
                 
                 const plate = document.getElementById('bookingPlate').value.trim();
                 const etaStr = document.getElementById('bookingETA').value;
+                const durationMinutes = parseInt(document.getElementById('bookingDuration').value) || 120;
                 
                 // 验证车牌
                 let hasError = false;
@@ -2587,7 +2728,7 @@
                 }
                 
                 // 检查预约冲突
-                if (this.checkBookingConflict(this.currentBookingSlot.id, eta)) {
+                if (this.checkBookingConflict(this.currentBookingSlot.id, eta, durationMinutes)) {
                     alert('该车位在该时间段已有预约！');
                     return;
                 }
@@ -2598,14 +2739,15 @@
                     this.currentBookingSlot.getSlotCode(),
                     plate,
                     now,
-                    eta
+                    eta,
+                    durationMinutes
                 );
                 
                 // 将预约绑定到车位
                 this.currentBookingSlot.booking = booking;
                 this.bookings.push(booking);
                 
-                console.log(`📅 预约成功: 车位${booking.slotCode}, 车牌${booking.plate}`);
+                console.log(`📅 预约成功: 车位${booking.slotCode}, 车牌${booking.plate}, 预计停留${durationMinutes}分钟`);
                 
                 // 关闭表单并刷新界面
                 this.closeBookingForm();
@@ -2616,17 +2758,22 @@
             /**
              * 检查预约冲突
              */
-            checkBookingConflict(slotId, eta) {
+            checkBookingConflict(slotId, eta, durationMinutes) {
                 const slot = this.slots.find(s => s.id === slotId);
                 if (!slot) return true;
                 
                 // 如果车位已有活跃预约，检查时间冲突
                 if (slot.booking !== null && slot.booking.status === 'active') {
-                    // 预约有效期：预计到达时间前后2小时内视为冲突
-                    const existingEta = slot.booking.eta;
-                    const conflictWindow = 2 * 60 * 60 * 1000; // 2小时
+                    // 新预约的时间范围
+                    const newStartTime = eta;
+                    const newEndTime = eta + durationMinutes * 60 * 1000;
                     
-                    if (Math.abs(eta - existingEta) < conflictWindow) {
+                    // 已有预约的时间范围
+                    const existingStartTime = slot.booking.eta;
+                    const existingEndTime = slot.booking.eta + slot.booking.durationMinutes * 60 * 1000;
+                    
+                    // 检查时间是否重叠
+                    if (!(newEndTime <= existingStartTime || newStartTime >= existingEndTime)) {
                         return true;
                     }
                 }
@@ -2667,6 +2814,73 @@
             formatShortTime(timestamp) {
                 const date = new Date(timestamp);
                 return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+            }
+
+            /**
+             * 格式化时长（分钟转成小时分钟显示）
+             */
+            formatDurationMinutes(minutes) {
+                if (minutes < 60) {
+                    return `${minutes}分钟`;
+                }
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                if (mins === 0) {
+                    return `${hours}小时`;
+                }
+                return `${hours}小时${mins}分钟`;
+            }
+
+            /**
+             * 启动实时刷新定时器
+             */
+            startRefreshTimer() {
+                if (this.refreshInterval) {
+                    clearInterval(this.refreshInterval);
+                }
+                this.refreshInterval = setInterval(() => {
+                    this.updateOccupiedSlotsDisplay();
+                }, 60000); // 每分钟刷新一次
+            }
+
+            /**
+             * 停止实时刷新定时器
+             */
+            stopRefreshTimer() {
+                if (this.refreshInterval) {
+                    clearInterval(this.refreshInterval);
+                    this.refreshInterval = null;
+                }
+            }
+
+            /**
+             * 更新占用车位的显示（实时刷新已停时长）
+             */
+            updateOccupiedSlotsDisplay() {
+                const parkingGrid = document.getElementById('parkingGrid');
+                const slotElements = parkingGrid.querySelectorAll('.slot-occupied');
+                
+                slotElements.forEach(slotElement => {
+                    const slotId = parseInt(slotElement.dataset.slotId);
+                    const slot = this.slots.find(s => s.id === slotId);
+                    
+                    if (slot && slot.car) {
+                        const now = this.getServerTime();
+                        const parkedMinutes = slot.car.getParkingMinutes(now);
+                        const durationStr = this.formatDurationMinutes(parkedMinutes);
+                        
+                        // 更新时间显示
+                        const timeDiv = slotElement.querySelector('.time');
+                        if (timeDiv) {
+                            timeDiv.textContent = durationStr;
+                        }
+                        
+                        // 更新悬停提示
+                        const entryDate = new Date(slot.car.entryTime);
+                        const entryStr = this.formatDateTime(entryDate);
+                        slotElement.setAttribute('data-tooltip', `车牌: ${slot.car.plate} | 入场时间: ${entryStr} | 已停: ${durationStr}`);
+                    }
+                });
             }
 
             /**
@@ -2860,6 +3074,9 @@
         document.addEventListener('DOMContentLoaded', function() {
             console.log('页面加载完成，初始化停车场...');
             parkingLot = new ParkingLot();
+            
+            // 启动实时刷新定时器
+            parkingLot.startRefreshTimer();
             
             // 默认勾选自动运行
             const autoModeCheckbox = document.getElementById('autoMode');
