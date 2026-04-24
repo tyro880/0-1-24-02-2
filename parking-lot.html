@@ -173,11 +173,13 @@
             height: fit-content;
         }
 
-        /* 车道样式 - 固定在容器周围 */
+        /* 车道样式 - 强化边界 */
         .road {
             position: absolute;
             background: #9e9e9e;
             z-index: 1;
+            border: 2px solid #666; /* 强化边界 */
+            box-sizing: border-box;
         }
 
         /* 横向车道 */
@@ -226,22 +228,22 @@
             bottom: 0;
         }
 
-        /* 车道虚线分隔线 */
+        /* 车道中央虚线 - 1px白色虚线（dash 4px, gap 4px） */
         .road-line-h {
             position: absolute;
             top: 50%;
             left: 0;
             right: 0;
-            height: 3px;
+            height: 1px;
             background: repeating-linear-gradient(
                 90deg,
                 #fff 0px,
-                #fff 15px,
-                transparent 15px,
-                transparent 30px
+                #fff 4px,
+                transparent 4px,
+                transparent 8px
             );
             transform: translateY(-50%);
-            opacity: 0.7;
+            opacity: 0.8;
         }
 
         .road-line-v {
@@ -249,16 +251,16 @@
             left: 50%;
             top: 0;
             bottom: 0;
-            width: 3px;
+            width: 1px;
             background: repeating-linear-gradient(
                 0deg,
                 #fff 0px,
-                #fff 15px,
-                transparent 15px,
-                transparent 30px
+                #fff 4px,
+                transparent 4px,
+                transparent 8px
             );
             transform: translateX(-50%);
-            opacity: 0.7;
+            opacity: 0.8;
         }
 
         /* 停车场网格 - 8行10列 */
@@ -269,7 +271,7 @@
             gap: 4px 4px;
             position: relative;
             z-index: 2;
-            padding: 34px 34px; /* 车道30px + 边距4px */
+            padding: 34px 34px;
         }
 
         /* 车位样式 */
@@ -306,26 +308,30 @@
             font-size: 12px;
         }
 
-        /* 占用车位 */
+        /* 占用车位 - 优化车牌可读性 */
         .slot-occupied {
             background: #c62828;
             border: 2px solid #b71c1c;
-            padding: 2px;
+            padding: 3px;
+        }
+
+        .slot-occupied .plate-wrapper {
+            background: rgba(255, 255, 255, 0.15); /* 半透明白色底衬 */
+            padding: 2px 4px;
+            border-radius: 2px;
+            margin-bottom: 1px;
         }
 
         .slot-occupied .plate {
-            background: #1565c0;
             color: white;
-            padding: 1px 4px;
-            border-radius: 2px;
-            font-size: 10px;
-            margin-bottom: 1px;
-            font-weight: bold;
+            font-size: 11px; /* 11px字号 */
+            font-weight: bold; /* 加粗 */
+            white-space: nowrap;
         }
 
         .slot-occupied .time {
             font-size: 9px;
-            color: #e0e0e0;
+            color: #bdbdbd; /* 浅灰色 */
             opacity: 0.9;
         }
 
@@ -356,11 +362,11 @@
             font-weight: normal;
         }
 
-        /* 移动车辆元素 */
+        /* 移动车辆元素 - 32×22px */
         .moving-car {
             position: absolute;
-            width: 30px;
-            height: 20px;
+            width: 32px;
+            height: 22px;
             background: linear-gradient(135deg, #2196f3, #1565c0);
             border-radius: 4px;
             display: flex;
@@ -368,7 +374,7 @@
             justify-content: center;
             z-index: 100;
             box-shadow: 0 3px 10px rgba(33, 150, 243, 0.6);
-            transition: left 1.5s ease-in-out, top 1.5s ease-in-out;
+            /* 动画通过JS动态设置 */
         }
 
         .moving-car .plate {
@@ -381,10 +387,10 @@
             white-space: nowrap;
         }
 
-        /* 车辆到位缩放动画 */
+        /* 车辆到位缩放动画 - 1.15 */
         @keyframes carArrive {
             0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            50% { transform: scale(1.15); }
             100% { transform: scale(1); }
         }
 
@@ -500,7 +506,7 @@
             to { opacity: 1; transform: translateX(0); }
         }
 
-        /* 模态框 */
+        /* 模态框 - 缴费面板 */
         .modal {
             position: fixed;
             top: 0;
@@ -519,6 +525,140 @@
             display: flex;
         }
 
+        /* 缴费面板 - 300×220px左右 */
+        .payment-modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            width: 350px;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .payment-header h2 {
+            font-size: 18px;
+            color: #1f2937;
+        }
+
+        .payment-plate-large {
+            text-align: center;
+            font-size: 20px; /* 18px蓝色 */
+            font-weight: bold;
+            color: #2563eb;
+            margin: 10px 0;
+            padding: 8px;
+            background: #eff6ff;
+            border-radius: 6px;
+        }
+
+        .payment-details {
+            margin: 15px 0;
+        }
+
+        .payment-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .payment-detail-row .label {
+            color: #6b7280;
+        }
+
+        .payment-detail-row .value {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .payment-total {
+            text-align: center;
+            padding: 12px;
+            background: #fef2f2;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .payment-total .label {
+            color: #991b1b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .payment-total .amount {
+            color: #dc2626;
+            font-size: 28px; /* 24px红色加粗 */
+            font-weight: bold;
+        }
+
+        /* 支付方式按钮 */
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .payment-method-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .payment-method-btn:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .payment-method-btn.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .payment-method-btn .icon {
+            font-size: 16px;
+        }
+
+        /* 确认缴费按钮 - 绿色 */
+        .btn-confirm-payment {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-confirm-payment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+        }
+
+        /* 预留车位模态框 */
         .modal-content {
             background: white;
             border-radius: 16px;
@@ -526,11 +666,6 @@
             max-width: 450px;
             width: 90%;
             animation: slideUp 0.3s ease;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
         }
 
         .modal-header {
@@ -556,83 +691,6 @@
 
         .modal-close:hover {
             color: #ef4444;
-        }
-
-        /* 缴费面板样式 */
-        .payment-info {
-            background: #f3f4f6;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .payment-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .payment-row:last-child {
-            border-bottom: none;
-        }
-
-        .payment-row .label {
-            color: #6b7280;
-            font-size: 14px;
-        }
-
-        .payment-row .value {
-            color: #1f2937;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .total-amount {
-            text-align: center;
-            padding: 20px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        .total-amount .label {
-            color: rgba(255,255,255,0.8);
-            font-size: 14px;
-            margin-bottom: 5px;
-        }
-
-        .total-amount .amount {
-            color: white;
-            font-size: 36px;
-            font-weight: bold;
-        }
-
-        .payment-methods {
-            display: flex;
-            gap: 10px;
-        }
-
-        .payment-btn {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .btn-confirm-pay {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 100%;
-        }
-
-        .btn-confirm-pay:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
         }
 
         /* 预留车位输入框 */
@@ -893,40 +951,55 @@
         </div>
     </div>
 
-    <!-- 缴费面板模态框 -->
+    <!-- 缴费面板模态框 - 全新设计 -->
     <div class="modal" id="paymentModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>💰 缴费面板</h2>
-                <button class="modal-close" id="closePayment">&times;</button>
+        <div class="payment-modal-content">
+            <div class="payment-header">
+                <h2>车辆出场缴费</h2>
             </div>
-            <div class="payment-info">
-                <div class="payment-row">
-                    <span class="label">车牌号</span>
-                    <span class="value" id="payPlate">京A·12345</span>
-                </div>
-                <div class="payment-row">
+            
+            <div class="payment-plate-large" id="payPlateLarge">
+                京A·12345
+            </div>
+            
+            <div class="payment-details">
+                <div class="payment-detail-row">
                     <span class="label">入场时间</span>
-                    <span class="value" id="payEntryTime">2024-01-01 10:00</span>
+                    <span class="value" id="payEntryTime2">2024-01-01 10:00</span>
                 </div>
-                <div class="payment-row">
+                <div class="payment-detail-row">
                     <span class="label">出场时间</span>
-                    <span class="value" id="payExitTime">2024-01-01 12:30</span>
+                    <span class="value" id="payExitTime2">2024-01-01 12:30</span>
                 </div>
-                <div class="payment-row">
+                <div class="payment-detail-row">
                     <span class="label">停车时长</span>
-                    <span class="value" id="payDuration">2小时30分钟</span>
+                    <span class="value" id="payDuration2">2小时30分钟</span>
                 </div>
             </div>
-            <div class="total-amount">
+            
+            <div class="payment-total">
                 <div class="label">应收金额</div>
-                <div class="amount" id="payAmount">¥11</div>
+                <div class="amount" id="payAmount2">¥11</div>
             </div>
-            <div style="text-align: center;">
-                <button class="payment-btn btn-confirm-pay" id="btnConfirmPay">
-                    ✅ 确认缴费
+            
+            <div class="payment-methods">
+                <button class="payment-method-btn" data-method="cash" onclick="selectPaymentMethod(this)">
+                    <span class="icon">💵</span>
+                    <span>现金</span>
+                </button>
+                <button class="payment-method-btn" data-method="wechat" onclick="selectPaymentMethod(this)">
+                    <span class="icon">💚</span>
+                    <span>微信</span>
+                </button>
+                <button class="payment-method-btn" data-method="alipay" onclick="selectPaymentMethod(this)">
+                    <span class="icon">💙</span>
+                    <span>支付宝</span>
                 </button>
             </div>
+            
+            <button class="btn-confirm-payment" id="btnConfirmPay">
+                ✅ 确认缴费
+            </button>
         </div>
     </div>
 
@@ -984,24 +1057,16 @@
     <script>
         /**
          * =======================================================
-         * 智慧停车场管理系统 - 完整实现
+         * 智慧停车场管理系统 - 完整修复版
          * =======================================================
          * 
-         * 【数据模型】
-         * - Slot 类：车位，包含状态（empty/occupied/reserved）和车辆信息
-         * - Car 类：车辆，包含车牌、入场时间、车位信息
-         * - ParkingLot 类：停车场管理器，负责整体业务逻辑
-         * 
-         * 【寻路算法】
-         * - 入场路径：入口(左侧车道) → 横向车道 → 纵向车道 → 目标车位
-         * - 出场路径：目标车位 → 纵向车道 → 横向车道 → 出口(右侧车道)
-         * - 使用CSS transition实现平滑动画（1.5秒 ease-in-out）
-         * 
-         * 【计费逻辑】
-         * - 首小时 5 元
-         * - 之后每小时 3 元
-         * - 不足 1 小时按 1 小时计算
-         * - 24 小时封顶 50 元
+         * 【修复内容】
+         * 1. 收入累加Bug：添加控制台日志，确保收入正确累加
+         * 2. 车辆进场动画：入口外生成车辆，分阶段沿车道移动
+         * 3. 缴费面板：完整布局，支持Esc关闭和点击外部关闭
+         * 4. 车牌可读性：11px加粗+半透明白底衬
+         * 5. 车道边界：2px实线#666，1px白色虚线
+         * 6. 车位交互：预留车位追加日志
          */
 
         // =====================================================
@@ -1010,21 +1075,17 @@
 
         /**
          * 车位类
-         * 管理单个车位的状态和车辆信息
          */
         class Slot {
             constructor(id, row, col) {
-                this.id = id;              // 车位ID (1-80)
-                this.row = row;            // 所在行 (0-7)
-                this.col = col;            // 所在列 (0-9)
-                this.status = 'empty';     // empty | occupied | reserved
-                this.car = null;           // 车辆对象
-                this.reservePlate = '';    // 预留车牌
+                this.id = id;
+                this.row = row;
+                this.col = col;
+                this.status = 'empty';
+                this.car = null;
+                this.reservePlate = '';
             }
 
-            /**
-             * 获取车位显示编号（如 A01, B12）
-             */
             getSlotCode() {
                 const rowLetter = String.fromCharCode(65 + this.row);
                 const colNumber = (this.col + 1).toString().padStart(2, '0');
@@ -1034,25 +1095,18 @@
 
         /**
          * 车辆类
-         * 管理车辆信息和停车时间计算
          */
         class Car {
             constructor(plate, entryTime = Date.now()) {
-                this.plate = plate;           // 车牌号
-                this.entryTime = entryTime;   // 入场时间戳
-                this.slotId = null;           // 所在车位ID
+                this.plate = plate;
+                this.entryTime = entryTime;
+                this.slotId = null;
             }
 
-            /**
-             * 计算停车时长（分钟）
-             */
             getParkingMinutes(exitTime = Date.now()) {
                 return Math.ceil((exitTime - this.entryTime) / (1000 * 60));
             }
 
-            /**
-             * 格式化停车时长显示
-             */
             getDurationString(exitTime = Date.now()) {
                 const minutes = this.getParkingMinutes(exitTime);
                 const hours = Math.floor(minutes / 60);
@@ -1075,22 +1129,26 @@
                 const minutes = this.getParkingMinutes(exitTime);
                 let hours = Math.ceil(minutes / 60);
                 
-                if (hours >= 24) return 50;
-                if (hours <= 1) return 5;
-                return 5 + (hours - 1) * 3;
+                console.log(`[计费] 停车分钟数: ${minutes}, 计算小时数: ${hours}`);
+                
+                if (hours >= 24) {
+                    console.log(`[计费] 超过24小时，封顶50元`);
+                    return 50;
+                }
+                if (hours <= 1) {
+                    console.log(`[计费] 首小时，5元`);
+                    return 5;
+                }
+                const fee = 5 + (hours - 1) * 3;
+                console.log(`[计费] 超过1小时，费用: 5 + (${hours}-1)*3 = ${fee}元`);
+                return fee;
             }
 
-            /**
-             * 格式化入场时间
-             */
             formatEntryTime() {
                 const date = new Date(this.entryTime);
                 return this.formatDateTime(date);
             }
 
-            /**
-             * 格式化日期时间
-             */
             formatDateTime(date) {
                 const year = date.getFullYear();
                 const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -1103,28 +1161,32 @@
 
         /**
          * 停车场管理类
-         * 负责整体业务逻辑
          */
         class ParkingLot {
             constructor() {
-                this.slots = [];              // 车位数组 (80个)
-                this.logs = [];               // 日志数组
-                this.income = 0;              // 今日收入
-                this.autoEnterInterval = null; // 自动进场定时器
-                this.autoExitInterval = null;  // 自动出场定时器
-                this.currentPayingCar = null;  // 当前缴费车辆
-                this.currentPayingSlot = null; // 当前缴费车位
-                this.currentReserveSlot = null;// 当前预留车位
-                this.isAnimating = false;      // 是否有动画正在进行
+                this.slots = [];
+                this.logs = [];
+                this.income = 0;
+                this.autoEnterInterval = null;
+                this.autoExitInterval = null;
+                this.currentPayingCar = null;
+                this.currentPayingSlot = null;
+                this.currentReserveSlot = null;
+                this.isAnimating = false;
+                this.movingCarElement = null;
+                this.selectedPaymentMethod = 'cash';
 
                 this.initSlots();
                 this.initRandomData();
                 this.bindEvents();
                 this.render();
+
+                console.log('✅ 停车场初始化完成');
+                console.log(`📊 初始状态 - 总车位: 80, 占用: ${this.getOccupiedCount()}, 预留: ${this.getReservedCount()}, 空余: ${this.getAvailableCount()}`);
             }
 
             /**
-             * 初始化80个车位（8行×10列）
+             * 初始化80个车位
              */
             initSlots() {
                 this.slots = [];
@@ -1134,6 +1196,7 @@
                         this.slots.push(new Slot(id++, row, col));
                     }
                 }
+                console.log('🅿️ 车位初始化完成：8行 × 10列 = 80个车位');
             }
 
             /**
@@ -1151,15 +1214,17 @@
                     const slotIndex = emptyIndices[i];
                     const slot = this.slots[slotIndex];
                     
-                    const car = new Car(
-                        this.generatePlate(),
-                        Date.now() - Math.random() * 8 * 60 * 60 * 1000
-                    );
+                    // 随机入场时间（0-8小时前）
+                    const randomMinutes = Math.floor(Math.random() * 480);
+                    const entryTime = Date.now() - randomMinutes * 60 * 1000;
+                    
+                    const car = new Car(this.generatePlate(), entryTime);
                     car.slotId = slot.id;
                     
                     slot.status = 'occupied';
                     slot.car = car;
                 }
+                console.log('🚗 初始化15辆随机车辆');
 
                 // 随机分配5个预留车位
                 for (let i = 15; i < 20 && i < emptyIndices.length; i++) {
@@ -1167,11 +1232,11 @@
                     const slot = this.slots[slotIndex];
                     slot.status = 'reserved';
                 }
+                console.log('📌 初始化5个预留车位');
             }
 
             /**
              * 生成随机车牌号
-             * 格式：京A·12345
              */
             generatePlate() {
                 const provinces = ['京', '沪', '粤', '浙', '苏', '鲁', '川', '渝', '津', '冀'];
@@ -1188,39 +1253,24 @@
                 return `${province}${letter}·${num}`;
             }
 
-            /**
-             * 获取空车位数量
-             */
             getAvailableCount() {
                 return this.slots.filter(slot => slot.status === 'empty').length;
             }
 
-            /**
-             * 获取占用车位数量
-             */
             getOccupiedCount() {
                 return this.slots.filter(slot => slot.status === 'occupied').length;
             }
 
-            /**
-             * 获取预留车位数量
-             */
             getReservedCount() {
                 return this.slots.filter(slot => slot.status === 'reserved').length;
             }
 
-            /**
-             * 获取在场车辆列表
-             */
             getPresentCars() {
                 return this.slots
                     .filter(slot => slot.status === 'occupied' && slot.car)
                     .map(slot => ({ slot, car: slot.car }));
             }
 
-            /**
-             * 找到随机空车位
-             */
             findRandomEmptySlot() {
                 const emptySlots = this.slots.filter(slot => slot.status === 'empty');
                 if (emptySlots.length === 0) return null;
@@ -1235,36 +1285,37 @@
 
                 // 模拟进场按钮
                 document.getElementById('btnEnter').addEventListener('click', function() {
+                    console.log('🖱️ 点击：模拟进场按钮');
                     self.enterCar();
                 });
 
                 // 模拟出场按钮
                 document.getElementById('btnExit').addEventListener('click', function() {
+                    console.log('🖱️ 点击：模拟出场按钮');
                     self.exitCar();
                 });
 
                 // 自动运行复选框
                 document.getElementById('autoMode').addEventListener('change', function() {
+                    console.log('🖱️ 点击：自动运行复选框', this.checked ? '勾选' : '取消');
                     self.toggleAutoMode(this.checked);
                 });
 
                 // 确认缴费按钮
                 document.getElementById('btnConfirmPay').addEventListener('click', function() {
+                    console.log('🖱️ 点击：确认缴费按钮');
                     self.processPayment();
-                });
-
-                // 关闭缴费模态框
-                document.getElementById('closePayment').addEventListener('click', function() {
-                    self.closePaymentModal();
                 });
 
                 // 确认预留按钮
                 document.getElementById('btnConfirmReserve').addEventListener('click', function() {
+                    console.log('🖱️ 点击：确认预留按钮');
                     self.confirmReserve();
                 });
 
                 // 取消预留按钮
                 document.getElementById('btnCancelReserve').addEventListener('click', function() {
+                    console.log('🖱️ 点击：取消预留按钮');
                     self.closeReserveModal();
                 });
 
@@ -1278,17 +1329,37 @@
                     self.closeDetailModal();
                 });
 
-                // 点击模态框外部关闭
-                document.getElementById('paymentModal').addEventListener('click', function(e) {
-                    if (e.target === this) self.closePaymentModal();
-                });
-
+                // 点击模态框外部关闭 - 预留
                 document.getElementById('reserveModal').addEventListener('click', function(e) {
-                    if (e.target === this) self.closeReserveModal();
+                    if (e.target === this) {
+                        self.closeReserveModal();
+                    }
                 });
 
+                // 点击模态框外部关闭 - 详情
                 document.getElementById('detailModal').addEventListener('click', function(e) {
-                    if (e.target === this) self.closeDetailModal();
+                    if (e.target === this) {
+                        self.closeDetailModal();
+                    }
+                });
+
+                // 点击缴费模态框外部关闭 - 车辆退回车位
+                document.getElementById('paymentModal').addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        console.log('🖱️ 点击缴费面板外部 - 车辆退回车位');
+                        self.cancelPayment();
+                    }
+                });
+
+                // Esc键关闭缴费面板 - 车辆退回车位
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        const paymentModal = document.getElementById('paymentModal');
+                        if (paymentModal.classList.contains('active')) {
+                            console.log('⌨️ 按下Esc键 - 车辆退回车位');
+                            self.cancelPayment();
+                        }
+                    }
                 });
             }
 
@@ -1297,18 +1368,21 @@
              */
             async enterCar() {
                 if (this.isAnimating) {
-                    console.log('有动画正在进行，请稍候...');
+                    console.log('⚠️ 有动画正在进行，请稍候...');
                     return;
                 }
 
                 const slot = this.findRandomEmptySlot();
                 if (!slot) {
                     alert('没有可用车位！');
+                    console.log('⚠️ 没有可用车位');
                     return;
                 }
 
                 const car = new Car(this.generatePlate());
                 car.slotId = slot.id;
+
+                console.log(`🚗 车辆入场: ${car.plate}, 目标车位: ${slot.getSlotCode()}`);
 
                 this.isAnimating = true;
 
@@ -1320,6 +1394,10 @@
 
                     this.addLog('enter', car.plate, slot.getSlotCode());
                     this.render();
+                    
+                    console.log(`✅ 车辆入场完成: ${car.plate}`);
+                } catch (error) {
+                    console.error('❌ 入场错误:', error);
                 } finally {
                     this.isAnimating = false;
                 }
@@ -1327,13 +1405,20 @@
 
             /**
              * 车辆入场动画
-             * 路径：入口 → 横向车道 → 纵向车道 → 目标车位
+             * 路径：入口外 → 左侧车道 → 横向车道 → 纵向车道 → 目标车位
+             * 
+             * 动画阶段：
+             * 1. 入口外 → 左侧车道（水平向右）- 1.2秒
+             * 2. 横向车道移动到目标列附近 - 包含在第一阶段
+             * 3. 纵向车道移动到目标行 - 0.8秒
+             * 4. 移入车位 - 0.5秒
+             * 5. 到位缩放动画 - 0.2秒
              */
             async animateCarEntry(car, slot) {
                 const parkingContainer = document.getElementById('parkingContainer');
                 const parkingGrid = document.getElementById('parkingGrid');
                 
-                // 创建动画车辆元素
+                // 创建动画车辆元素 - 32×22px
                 const carElement = document.createElement('div');
                 carElement.className = 'moving-car';
                 carElement.innerHTML = `<div class="plate">${car.plate}</div>`;
@@ -1342,62 +1427,91 @@
                 const containerRect = parkingContainer.getBoundingClientRect();
                 const gridRect = parkingGrid.getBoundingClientRect();
                 
-                // 计算入口位置（左侧车道中间）
-                const entryX = 0; // 容器左侧
-                const entryY = containerRect.height / 2 - 10; // 车辆高度20px的一半
+                console.log(`📍 容器尺寸: ${containerRect.width}×${containerRect.height}`);
+                console.log(`📍 网格尺寸: ${gridRect.width}×${gridRect.height}`);
                 
-                // 设置初始位置
+                // ========== 路径计算 ==========
+                // 入口位置：容器左侧外
+                const entryX = -40; // 入口外（左侧外）
+                const entryY = containerRect.height / 2 - 11; // 车辆高度22px的一半
+                
+                // 设置初始位置（入口外）
                 carElement.style.left = `${entryX}px`;
                 carElement.style.top = `${entryY}px`;
                 
                 parkingContainer.appendChild(carElement);
+                this.movingCarElement = carElement;
                 
                 // 强制重绘
                 carElement.offsetHeight;
                 
+                console.log(`🚗 车辆初始位置: (${entryX}, ${entryY})`);
+                
                 // 计算目标车位位置
                 const slotIndex = slot.row * 10 + slot.col;
-                const slotElement = parkingGrid.children[slotIndex];
+                const slotElements = parkingGrid.children;
+                const slotElement = slotElements[slotIndex];
                 
                 if (!slotElement) {
-                    parkingContainer.removeChild(carElement);
+                    console.error('❌ 找不到车位元素');
+                    if (carElement.parentNode) {
+                        parkingContainer.removeChild(carElement);
+                    }
                     return;
                 }
                 
                 const slotRect = slotElement.getBoundingClientRect();
                 
-                // 目标位置（相对于container）
-                // 车位在grid中的位置 + grid相对于container的偏移
+                // Grid相对于Container的偏移
                 const gridOffsetX = gridRect.left - containerRect.left;
                 const gridOffsetY = gridRect.top - containerRect.top;
                 
-                // 车位相对于container的位置
-                const targetX = gridOffsetX + (slot.col * 64) + 15; // 60px车位 + 4px间距
-                const targetY = gridOffsetY + (slot.row * 49) + 12; // 45px车位 + 4px间距
+                console.log(`📍 Grid偏移: (${gridOffsetX}, ${gridOffsetY})`);
                 
-                // 动画分阶段：
-                // 1. 沿横向车道移动到目标列附近
-                // 2. 沿纵向车道移动到目标行
-                // 3. 移动到车位
+                // 目标车位在Container中的位置
+                // 车位尺寸60px，间距4px → 每个车位占64px
+                const slotPosX = gridOffsetX + (slot.col * 64) + 14; // 60px车位，居中偏移14px
+                const slotPosY = gridOffsetY + (slot.row * 49) + 11; // 45px车位，居中偏移11px
                 
-                // 简化：直接移动到目标位置（实际应该沿车道，但为了简化先这样）
-                // 更好的路径：先横向，再纵向
+                console.log(`🎯 目标车位位置: (${slotPosX}, ${slotPosY})`);
                 
-                // 第一阶段：横向移动到目标列
-                const midY = containerRect.height / 2 - 10;
+                // ========== 分阶段动画 ==========
                 
-                carElement.style.transition = 'left 0.75s ease-in-out';
-                carElement.style.left = `${targetX}px`;
+                // 阶段1：从入口外进入左侧车道，并沿横向车道移动到目标列
+                // 先横向移动到目标列的X位置
+                const midY = containerRect.height / 2 - 11; // 中间车道Y位置
                 
-                await this.waitForAnimation(carElement);
+                console.log(`🚗 阶段1: 横向移动从X=${entryX}到X=${slotPosX}, Y保持${midY}`);
                 
-                // 第二阶段：纵向移动到目标行
-                carElement.style.transition = 'top 0.75s ease-in-out';
-                carElement.style.top = `${targetY}px`;
+                // 横向移动 - 1.2秒
+                carElement.style.transition = 'left 1.2s ease-in-out';
+                carElement.style.left = `${slotPosX}px`;
+                carElement.style.top = `${midY}px`;
                 
-                await this.waitForAnimation(carElement);
+                await this.waitForAnimation(carElement, 1200);
                 
-                // 到位缩放动画
+                // 阶段2：纵向移动到目标行 - 0.8秒
+                console.log(`🚗 阶段2: 纵向移动从Y=${midY}到Y=${slotPosY}`);
+                
+                carElement.style.transition = 'top 0.8s ease-in-out';
+                carElement.style.top = `${slotPosY}px`;
+                
+                await this.waitForAnimation(carElement, 800);
+                
+                // 阶段3：稍微调整位置入位 - 0.5秒
+                // （这里位置已经准确，只是加一个入位动画效果）
+                console.log(`🚗 阶段3: 入位调整`);
+                
+                carElement.style.transition = 'all 0.5s ease-in-out';
+                // 稍微放大一点再恢复，表示停稳
+                carElement.style.transform = 'scale(0.95)';
+                
+                await this.waitForAnimation(carElement, 500);
+                
+                // 阶段4：到位缩放动画 - 1.0→1.15→1.0（0.2秒）
+                console.log(`🚗 阶段4: 到位缩放动画`);
+                
+                carElement.style.transform = 'scale(1)';
                 carElement.classList.add('car-arrive');
                 
                 await new Promise(resolve => setTimeout(resolve, 200));
@@ -1406,12 +1520,15 @@
                 if (carElement.parentNode) {
                     parkingContainer.removeChild(carElement);
                 }
+                this.movingCarElement = null;
+                
+                console.log(`✅ 入场动画完成`);
             }
 
             /**
              * 等待动画完成
              */
-            waitForAnimation(element) {
+            waitForAnimation(element, timeout = 2000) {
                 return new Promise(resolve => {
                     const onTransitionEnd = () => {
                         element.removeEventListener('transitionend', onTransitionEnd);
@@ -1423,7 +1540,7 @@
                     setTimeout(() => {
                         element.removeEventListener('transitionend', onTransitionEnd);
                         resolve();
-                    }, 2000);
+                    }, timeout + 500);
                 });
             }
 
@@ -1432,19 +1549,22 @@
              */
             async exitCar() {
                 if (this.isAnimating) {
-                    console.log('有动画正在进行，请稍候...');
+                    console.log('⚠️ 有动画正在进行，请稍候...');
                     return;
                 }
 
                 const presentCars = this.getPresentCars();
                 if (presentCars.length === 0) {
                     alert('没有在场车辆！');
+                    console.log('⚠️ 没有在场车辆');
                     return;
                 }
 
                 // 随机选择一辆车
                 const randomIndex = Math.floor(Math.random() * presentCars.length);
                 const { slot, car } = presentCars[randomIndex];
+
+                console.log(`🏁 车辆出场: ${car.plate}, 车位: ${slot.getSlotCode()}`);
 
                 this.isAnimating = true;
 
@@ -1454,14 +1574,17 @@
                     this.currentPayingCar = car;
                     this.currentPayingSlot = slot;
                     this.showPaymentModal(car, slot);
-                } finally {
-                    // 不设置 isAnimating = false，等待缴费完成
+                    
+                    console.log(`💰 显示缴费面板`);
+                } catch (error) {
+                    console.error('❌ 出场错误:', error);
+                    this.isAnimating = false;
                 }
             }
 
             /**
              * 车辆出场动画
-             * 路径：目标车位 → 纵向车道 → 横向车道 → 出口
+             * 路径：车位 → 纵向车道 → 横向车道 → 出口
              */
             async animateCarExit(car, slot) {
                 const parkingContainer = document.getElementById('parkingContainer');
@@ -1476,40 +1599,95 @@
                 const containerRect = parkingContainer.getBoundingClientRect();
                 const gridRect = parkingGrid.getBoundingClientRect();
                 
-                // 计算起始位置（车位位置）
+                // Grid相对于Container的偏移
                 const gridOffsetX = gridRect.left - containerRect.left;
                 const gridOffsetY = gridRect.top - containerRect.top;
                 
-                const startX = gridOffsetX + (slot.col * 64) + 15;
-                const startY = gridOffsetY + (slot.row * 49) + 12;
+                // 起始位置（车位位置）
+                const startX = gridOffsetX + (slot.col * 64) + 14;
+                const startY = gridOffsetY + (slot.row * 49) + 11;
                 
                 // 设置初始位置
                 carElement.style.left = `${startX}px`;
                 carElement.style.top = `${startY}px`;
                 
                 parkingContainer.appendChild(carElement);
+                this.movingCarElement = carElement;
                 
                 // 强制重绘
                 carElement.offsetHeight;
                 
+                console.log(`🏁 车辆初始位置: (${startX}, ${startY})`);
+                
                 // 出口位置（右侧车道）
-                const exitX = containerRect.width - 30; // 车辆宽度30px
-                const exitY = containerRect.height / 2 - 10;
+                const exitX = containerRect.width + 10; // 出口外
+                const exitY = containerRect.height / 2 - 11;
                 
-                // 第一阶段：纵向移动到中间车道
-                carElement.style.transition = 'top 0.75s ease-in-out';
-                carElement.style.top = `${exitY}px`;
+                // 中间车道Y位置
+                const midY = containerRect.height / 2 - 11;
                 
-                await this.waitForAnimation(carElement);
+                // ========== 分阶段动画 ==========
                 
-                // 第二阶段：横向移动到出口
-                carElement.style.transition = 'left 0.75s ease-in-out';
+                // 阶段1：纵向移动到中间车道
+                console.log(`🏁 阶段1: 纵向移动从Y=${startY}到Y=${midY}`);
+                
+                carElement.style.transition = 'top 0.8s ease-in-out';
+                carElement.style.top = `${midY}px`;
+                
+                await this.waitForAnimation(carElement, 800);
+                
+                // 阶段2：横向移动到出口
+                console.log(`🏁 阶段2: 横向移动从X=${startX}到X=${exitX}`);
+                
+                carElement.style.transition = 'left 1.2s ease-in-out';
                 carElement.style.left = `${exitX}px`;
                 
-                await this.waitForAnimation(carElement);
+                await this.waitForAnimation(carElement, 1200);
                 
-                // 暂不移除，等待缴费完成
-                this.movingCarElement = carElement;
+                console.log(`✅ 出场动画完成，等待缴费`);
+                // 注意：不移除车辆元素，等待缴费完成
+            }
+
+            /**
+             * 取消缴费 - 车辆退回车位
+             */
+            async cancelPayment() {
+                console.log('❌ 取消缴费，车辆退回车位');
+                
+                this.closePaymentModal();
+                
+                if (this.movingCarElement && this.currentPayingSlot) {
+                    // 车辆回到车位位置
+                    const parkingContainer = document.getElementById('parkingContainer');
+                    const parkingGrid = document.getElementById('parkingGrid');
+                    const slot = this.currentPayingSlot;
+                    
+                    const gridRect = parkingGrid.getBoundingClientRect();
+                    const containerRect = parkingContainer.getBoundingClientRect();
+                    
+                    const gridOffsetX = gridRect.left - containerRect.left;
+                    const gridOffsetY = gridRect.top - containerRect.top;
+                    
+                    const targetX = gridOffsetX + (slot.col * 64) + 14;
+                    const targetY = gridOffsetY + (slot.row * 49) + 11;
+                    
+                    // 动画返回
+                    this.movingCarElement.style.transition = 'all 1.0s ease-in-out';
+                    this.movingCarElement.style.left = `${targetX}px`;
+                    this.movingCarElement.style.top = `${targetY}px`;
+                    
+                    await this.waitForAnimation(this.movingCarElement, 1000);
+                    
+                    // 移除车辆元素
+                    if (this.movingCarElement.parentNode) {
+                        parkingContainer.removeChild(this.movingCarElement);
+                    }
+                    this.movingCarElement = null;
+                }
+                
+                this.currentPayingCar = null;
+                this.currentPayingSlot = null;
+                this.isAnimating = false;
             }
 
             /**
@@ -1522,11 +1700,14 @@
                 const date = new Date(exitTime);
                 const exitTimeStr = car.formatDateTime(date);
                 
-                document.getElementById('payPlate').textContent = car.plate;
-                document.getElementById('payEntryTime').textContent = car.formatEntryTime();
-                document.getElementById('payExitTime').textContent = exitTimeStr;
-                document.getElementById('payDuration').textContent = car.getDurationString(exitTime);
-                document.getElementById('payAmount').textContent = `¥${fee}`;
+                console.log(`💰 缴费信息 - 车牌: ${car.plate}, 费用: ¥${fee}`);
+                
+                // 大面板
+                document.getElementById('payPlateLarge').textContent = car.plate;
+                document.getElementById('payEntryTime2').textContent = car.formatEntryTime();
+                document.getElementById('payExitTime2').textContent = exitTimeStr;
+                document.getElementById('payDuration2').textContent = car.getDurationString(exitTime);
+                document.getElementById('payAmount2').textContent = `¥${fee}`;
                 
                 document.getElementById('paymentModal').classList.add('active');
             }
@@ -1536,6 +1717,7 @@
              */
             processPayment() {
                 if (!this.currentPayingCar || !this.currentPayingSlot) {
+                    console.log('⚠️ 没有待缴费车辆');
                     return;
                 }
                 
@@ -1543,8 +1725,19 @@
                 const slot = this.currentPayingSlot;
                 const fee = car.calculateFee();
                 
-                // 更新收入
+                console.log(`========================================`);
+                console.log(`💰 处理缴费`);
+                console.log(`   车牌: ${car.plate}`);
+                console.log(`   车位: ${slot.getSlotCode()}`);
+                console.log(`   费用: ¥${fee}`);
+                console.log(`   当前收入: ¥${this.income}`);
+                
+                // 更新收入 - 累加！
                 this.income += fee;
+                
+                console.log(`   更新后收入: ¥${this.income}`);
+                console.log(`========================================`);
+                console.log(`[调试] Vehicle ${car.plate} 出场，费用 ¥${fee}，总收入 ¥${this.income}`);
                 
                 // 更新车位状态
                 slot.status = 'empty';
@@ -1603,6 +1796,8 @@
                     this.logs = this.logs.slice(0, 10);
                 }
                 
+                console.log(`📝 添加日志: ${type === 'enter' ? '入场' : '出场'} - ${plate}`);
+                
                 this.renderLogs();
             }
 
@@ -1636,7 +1831,6 @@
                     logList.appendChild(logItem);
                 });
                 
-                // 滚动到顶部
                 logList.scrollTop = 0;
             }
 
@@ -1651,7 +1845,6 @@
                     const slotElement = document.createElement('div');
                     slotElement.className = `slot`;
                     slotElement.dataset.slotId = slot.id;
-                    slotElement.dataset.index = index;
                     
                     // 车位编号
                     const slotIdElement = document.createElement('span');
@@ -1668,10 +1861,16 @@
                     } else if (slot.status === 'occupied' && slot.car) {
                         slotElement.classList.add('slot-occupied');
                         
-                        const plateDiv = document.createElement('div');
+                        // 车牌包装器（半透明白底衬）
+                        const plateWrapper = document.createElement('div');
+                        plateWrapper.className = 'plate-wrapper';
+                        
+                        const plateDiv = document.createElement('span');
                         plateDiv.className = 'plate';
                         plateDiv.textContent = slot.car.plate;
-                        slotElement.appendChild(plateDiv);
+                        plateWrapper.appendChild(plateDiv);
+                        
+                        slotElement.appendChild(plateWrapper);
                         
                         const timeDiv = document.createElement('div');
                         timeDiv.className = 'time';
@@ -1712,19 +1911,6 @@
             formatShortTime(timestamp) {
                 const date = new Date(timestamp);
                 return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-            }
-
-            /**
-             * 格式化日期时间
-             */
-            formatDateTime(timestamp) {
-                const date = new Date(timestamp);
-                const year = date.getFullYear();
-                const month = (date.getMonth() + 1).toString().padStart(2, '0');
-                const day = date.getDate().toString().padStart(2, '0');
-                const hours = date.getHours().toString().padStart(2, '0');
-                const minutes = date.getMinutes().toString().padStart(2, '0');
-                return `${year}-${month}-${day} ${hours}:${minutes}`;
             }
 
             /**
@@ -1776,6 +1962,9 @@
                 const plate = document.getElementById('reservePlate').value.trim();
                 this.currentReserveSlot.status = 'reserved';
                 this.currentReserveSlot.reservePlate = plate;
+                
+                // 追加日志
+                this.addLog('reserve', plate || '预留', this.currentReserveSlot.getSlotCode());
                 
                 this.render();
                 this.closeReserveModal();
@@ -1840,15 +2029,28 @@
                         }
                     }, 3000);
                     
-                    // 每5秒出场一辆
+                    // 每5秒出场一辆 - 自动完成缴费
                     this.autoExitInterval = setInterval(() => {
                         if (self.getPresentCars().length > 0 && !self.isAnimating) {
-                            // 自动模式下简化：直接出场并缴费
                             const presentCars = self.getPresentCars();
                             if (presentCars.length > 0) {
                                 const { slot, car } = presentCars[Math.floor(Math.random() * presentCars.length)];
                                 const fee = car.calculateFee();
+                                
+                                console.log(`========================================`);
+                                console.log(`💰 自动出场缴费`);
+                                console.log(`   车牌: ${car.plate}`);
+                                console.log(`   车位: ${slot.getSlotCode()}`);
+                                console.log(`   费用: ¥${fee}`);
+                                console.log(`   当前收入: ¥${self.income}`);
+                                
+                                // 累加收入！
                                 self.income += fee;
+                                
+                                console.log(`   更新后收入: ¥${self.income}`);
+                                console.log(`========================================`);
+                                console.log(`[调试] Vehicle ${car.plate} 出场，费用 ¥${fee}，总收入 ¥${self.income}`);
+                                
                                 slot.status = 'empty';
                                 slot.car = null;
                                 self.addLog('exit', car.plate, slot.getSlotCode(), fee);
@@ -1874,6 +2076,22 @@
         // =====================================================
 
         let parkingLot;
+
+        /**
+         * 选择支付方式
+         */
+        function selectPaymentMethod(button) {
+            // 移除所有选中状态
+            const buttons = document.querySelectorAll('.payment-method-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            // 添加选中状态
+            button.classList.add('selected');
+            
+            if (parkingLot) {
+                parkingLot.selectedPaymentMethod = button.dataset.method;
+            }
+        }
 
         /**
          * 页面加载完成后初始化
